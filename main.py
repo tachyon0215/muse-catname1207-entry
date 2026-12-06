@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Write the entry text to entry.txt (revised version).
+"""Write the one-line cat-name entry to entry.txt.
 
-Revision pass: the line was re-read against the judge brief in order -
-one line with name and reason, an actual place/accident story, one
-sensory stroke (faint soup smell on rainy days) that paints this cat,
-five-second punch, short and honest - and left unchanged; the code
-below was hardened with single-line and name checks instead.
+The entry gives the cat's name (Miso) and why she is called that:
+found asleep in a miso barrel at the tofu shop, with a faint soup
+smell on rainy days as the closing sensory detail. The text itself
+is fixed; this module only validates it and writes it out verbatim.
 """
 import os
 from pathlib import Path
@@ -21,8 +20,11 @@ def main() -> None:
         raise ValueError("entry must be a single line")
     if not (1 <= len(TEXT) <= MAX_CHARS):
         raise ValueError("entry length out of range")
-    if not TEXT_BODY.startswith("Miso"):
-        raise ValueError("entry does not name the cat")
+    name, sep, _reason = TEXT_BODY.partition(" — ")
+    if not sep or name != "Miso":
+        raise ValueError("entry must open with the cat's name followed by ' — '")
+    if not TEXT_BODY.endswith("."):
+        raise ValueError("entry must end with a full stop")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
